@@ -108,3 +108,11 @@ def test_version() -> None:
     result = runner.invoke(app, ["--version"])
     assert result.exit_code == 0
     assert result.stdout.startswith("dkb-to-actual ")
+
+
+def test_pending_ofx_warns(giro_csv: Path) -> None:
+    result = runner.invoke(app, [str(giro_csv), "-f", "ofx", "-o", "-", "--include-pending"])
+    assert result.exit_code == 0, result.output
+    assert "new id once they are booked" in plain(result.stderr)
+    plain_csv = runner.invoke(app, [str(giro_csv), "-o", "-", "--include-pending"])
+    assert "new id once they are booked" not in plain(plain_csv.stderr)
