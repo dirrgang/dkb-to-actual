@@ -56,8 +56,19 @@ dkb-to-actual export.csv -o -
 | `--date booking\|value` | Use Buchungsdatum/Belegdatum (default) or Wertstellung. |
 | `--since DATE` | Only transactions on/after `YYYY-MM-DD`, `DD.MM.YYYY` or `DD.MM.YY`. |
 | `--latest` | With a directory input: use the newest `DD-MM-YYYY_Umsatzliste_*.csv`. |
-| `--include-pending` | Also export pending (`Vorgemerkt`) transactions. |
+| `--include-pending` | Also export pending (`Vorgemerkt`) transactions (see the note below). |
 | `--no-payee-cleanup` | Keep payee and notes exactly as DKB provides them. |
+
+> **Pending transactions and duplicates.** Transaction ids are derived from the original
+> CSV row. When DKB books a pending transaction, the row changes (status, value date, often
+> the date or purpose text as well), so the booked transaction gets a **new id**. If you import
+> pending transactions with `--include-pending`, Actual cannot recognise the booked version
+> by its id, and a later import may add it a second time. Keep the default (pending skipped)
+> for repeated imports, or remove the pending entry in Actual once it is booked.
+>
+> Ids also depend on the exact formatting of the export. If DKB changes its CSV layout, the
+> ids of all rows change as well; avoid importing overlapping exports from before and after
+> such a change.
 
 ### Importing into Actual
 

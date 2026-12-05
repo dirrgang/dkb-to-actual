@@ -24,6 +24,10 @@ app = typer.Typer(
 )
 
 STDOUT = Path("-")
+PENDING_OFX_WARNING = (
+    "warning: pending transactions get a new id once they are booked; importing a later "
+    "export into Actual may then add them a second time."
+)
 
 
 class TypeChoice(StrEnum):
@@ -71,7 +75,11 @@ def main(
     ] = TypeChoice.AUTO,
     include_pending: Annotated[
         bool,
-        typer.Option("--include-pending", help="Include pending ('Vorgemerkt') transactions."),
+        typer.Option(
+            "--include-pending",
+            help="Include pending ('Vorgemerkt') transactions. Their id changes once DKB "
+            "books them, so a later OFX import may add the booked transaction again.",
+        ),
     ] = False,
     date_field: Annotated[
         DateField,
@@ -117,6 +125,9 @@ def main(
         since_date = parse_since(since) if since else None
     except ValueError as exc:
         raise typer.BadParameter(str(exc), param_hint="--since") from exc
+
+    if include_pending and fmt is OutputFormat.OFX:
+        typer.secho(PENDING_OFX_WARNING, err=True, fg=typer.colors.YELLOW)
 
     forced = None if account_type is TypeChoice.AUTO else AccountType(account_type.value)
     options = Options(
